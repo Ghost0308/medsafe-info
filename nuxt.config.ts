@@ -7,12 +7,21 @@ export default defineNuxtConfig({
     // Server-only. Set NUXT_OPENFDA_API_KEY at runtime; it never reaches the browser.
     openfdaApiKey: ''
   },
+  // Pages get their Content-Security-Policy from server/plugins/csp.ts, which hashes
+  // the inline scripts Nuxt adds to each page.
   routeRules: {
     '/**': {
       headers: {
         'X-Content-Type-Options': 'nosniff',
         'Referrer-Policy': 'no-referrer',
-        'X-Frame-Options': 'DENY'
+        'X-Frame-Options': 'DENY',
+        'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+        'Cross-Origin-Opener-Policy': 'same-origin'
+      }
+    },
+    '/api/**': {
+      headers: {
+        'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'"
       }
     }
   },
