@@ -12,6 +12,13 @@ updates:
         dependency-type: "production"
       dev:
         dependency-type: "development"
+    ignore:
+      # vue-tsc still loads typescript/lib/tsc, which TypeScript 7 no longer exports. Drop this once it supports 7.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # Keep the Node types on the oldest Node the app supports (22), so code can't use newer APIs by accident.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
