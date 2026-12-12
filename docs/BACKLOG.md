@@ -6,9 +6,10 @@
 - Heuristic pairwise scanner `/api/interaction` with word-boundary matching and auditable evidence snippets.
 - Collapsible section jump bar, quick examples, recent searches, and print view.
 - Unit tests (`tests/openfda.test.ts`), security headers, and project documentation.
+- Closest-label ranking, class-level interaction matches, DailyMed links and label dates, cached lookups and a hashed CSP.
 
 ## Next
 
 1. Autocomplete suggestions via openFDA `count=openfda.generic_name.exact`.
-2. Direct link to DailyMed / FDA full SPL label by `applicationNumber` or `set_id`.
-3. Compare multiple medications side-by-side for shared adverse reactions.
+2. Compare multiple medications side-by-side for shared adverse reactions.
+3. A per-client rate limit for public deployments.
