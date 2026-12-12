@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { formatLabelDate } from '~/utils/labelDate';
+
 const query = ref('');
 const term = ref('');
 const data = ref<any>(null);
@@ -16,6 +18,11 @@ const openSections = ref<Record<string, boolean>>({
 	pregnancy: false,
 	pediatricUse: false,
 	overdosage: false,
+	doNotUse: true,
+	askDoctor: true,
+	askDoctorOrPharmacist: true,
+	whenUsing: false,
+	stopUse: false,
 });
 
 const drugA = ref('');
@@ -78,8 +85,13 @@ const sections = computed(() => {
 	const defs = [
 		{ key: 'boxedWarning', title: 'Boxed warning', tone: 'danger' },
 		{ key: 'contraindications', title: 'Contraindications', tone: 'danger' },
+		{ key: 'doNotUse', title: 'Do not use', tone: 'danger' },
 		{ key: 'warnings', title: 'Warnings & precautions', tone: 'warn' },
 		{ key: 'drugInteractions', title: 'Drug interactions', tone: 'warn' },
+		{ key: 'askDoctor', title: 'Ask a doctor before use', tone: 'warn' },
+		{ key: 'askDoctorOrPharmacist', title: 'Ask a doctor or pharmacist before use', tone: 'warn' },
+		{ key: 'whenUsing', title: 'When using this product', tone: '' },
+		{ key: 'stopUse', title: 'Stop use and ask a doctor', tone: 'warn' },
 		{ key: 'adverseReactions', title: 'Adverse reactions', tone: '' },
 		{ key: 'dosageAndAdministration', title: 'Dosage & administration', tone: '' },
 		{ key: 'indicationsAndUsage', title: 'Indications & usage', tone: '' },
@@ -90,31 +102,35 @@ const sections = computed(() => {
 	return defs.filter((s) => d[s.key]);
 });
 
-const interactionMatchReasons = computed(() => {
+const sectionNames: Record<string, string> = {
+	interactions: 'drug interactions',
+	warnings: 'warnings and contraindications',
+};
+
+const interactionFindings = computed(() => {
 	const res = interaction.value;
 	if (!res) return [];
-	const lines: string[] = [];
-	if (res.matches.aMentionsB_inInteractions) {
-		lines.push(
-			`${res.a.names} drug-interactions section mentions "${res.matches.aMentionsB_inInteractions}".`,
-		);
+	return res.findings.map((f: any, i: number) => {
+		const own = f.label === 'a' ? res.a : res.b;
+		const other = f.label === 'a' ? res.b : res.a;
+		const where = `The ${own.displayName} label's ${sectionNames[f.section] ?? f.section} section`;
+		const reason =
+			f.kind === 'name'
+				? `${where} names "${f.matchedTerm}".`
+				: `${where} mentions "${f.matchedTerm}", and ${other.displayName} is one of the ${f.className}.`;
+		return { key: `${f.label}-${f.section}-${i}`, reason, snippet: f.snippet };
+	});
+});
+
+const interactionHeading = computed(() => {
+	switch (interaction.value?.level) {
+		case 'name':
+			return 'Named in label text';
+		case 'class':
+			return 'Drug class mentioned in label text';
+		default:
+			return 'No cross-mention found';
 	}
-	if (res.matches.aMentionsB_inWarnings) {
-		lines.push(
-			`${res.a.names} warnings/contraindications section mentions "${res.matches.aMentionsB_inWarnings}".`,
-		);
-	}
-	if (res.matches.bMentionsA_inInteractions) {
-		lines.push(
-			`${res.b.names} drug-interactions section mentions "${res.matches.bMentionsA_inInteractions}".`,
-		);
-	}
-	if (res.matches.bMentionsA_inWarnings) {
-		lines.push(
-			`${res.b.names} warnings/contraindications section mentions "${res.matches.bMentionsA_inWarnings}".`,
-		);
-	}
-	return lines;
 });
 
 function setAllSections(expanded: boolean) {
@@ -201,6 +217,16 @@ function printPage() {
 						<span v-if="data.route.length"> · {{ data.route.join(', ') }}</span>
 						<span v-if="data.applicationNumber"> · {{ data.applicationNumber }}</span>
 					</p>
+					<p class="muted small">
+						<span v-if="formatLabelDate(data.effectiveDate)">Label dated {{ formatLabelDate(data.effectiveDate) }}</span>
+						<a
+							v-if="data.dailyMedUrl"
+							:href="data.dailyMedUrl"
+							class="source-link"
+							target="_blank"
+							rel="noopener noreferrer"
+						>Full label on DailyMed</a>
+					</p>
 				</div>
 				<div v-if="sections.length" class="actions no-print">
 					<button type="button" class="btn-outline" @click="setAllSections(true)">Expand all</button>
@@ -257,20 +283,23 @@ function printPage() {
 			</div>
 
 			<p v-if="interactionError" class="error" role="alert">{{ interactionError }}</p>
-			<div v-if="interaction" class="card" :class="interaction.mentioned ? 'danger' : ''">
-				<h3>{{ interaction.mentioned ? 'Mentioned in label text' : 'No cross-mention found' }}</h3>
-				<ul v-if="interactionMatchReasons.length" class="match-list">
-					<li v-for="reason in interactionMatchReasons" :key="reason">{{ reason }}</li>
+			<div
+				v-if="interaction"
+				class="card"
+				:class="{ danger: interaction.level === 'name', warn: interaction.level === 'class' }"
+			>
+				<h3>{{ interactionHeading }}</h3>
+				<p v-if="interaction.level === 'class'">
+					Neither label names the other drug, but one warns about its drug class. Read the excerpt
+					to see whether it applies.
+				</p>
+				<ul v-if="interactionFindings.length" class="match-list">
+					<li v-for="finding in interactionFindings" :key="finding.key">
+						{{ finding.reason }}
+						<p class="snippet">{{ finding.snippet }}</p>
+					</li>
 				</ul>
-				<p v-if="!interaction.mentioned">No match in interaction/warning text. This does NOT mean safe.</p>
-				<div v-if="interaction.evidence?.aSnippet || interaction.evidence?.bSnippet" class="evidence">
-					<p v-if="interaction.evidence.aSnippet" class="snippet">
-						<strong>{{ interaction.a.names }} excerpt:</strong> {{ interaction.evidence.aSnippet }}
-					</p>
-					<p v-if="interaction.evidence.bSnippet" class="snippet">
-						<strong>{{ interaction.b.names }} excerpt:</strong> {{ interaction.evidence.bSnippet }}
-					</p>
-				</div>
+				<p v-if="interaction.level === 'none'">No match in interaction or warning text. This does NOT mean the combination is safe.</p>
 				<p class="muted small">{{ interaction.disclaimer }}</p>
 			</div>
 		</section>
@@ -323,8 +352,9 @@ h1 { font-size:clamp(1.8rem,4vw,2.8rem); line-height:1.05; margin:0; letter-spac
 .card.warn { border-color:rgba(251,191,36,0.35); }
 .card.warn .card-summary { color:var(--warn); }
 .match-list { margin:0.5rem 0 0; padding-left:1.2rem; color:#e7ecf5; line-height:1.6; }
-.evidence { margin-top:0.75rem; padding:0.75rem; border-radius:10px; background:rgba(15,17,23,0.6); border:1px solid var(--line); }
-.snippet { margin:0.35rem 0 0 !important; font-size:0.85rem; color:#cdd5e3; }
+.snippet { margin:0.35rem 0 0.6rem !important; padding:0.6rem 0.75rem; border-radius:10px; background:rgba(15,17,23,0.6); border:1px solid var(--line); font-size:0.85rem; color:#cdd5e3; }
+.source-link { margin-left:0.5rem; color:var(--accent); }
+.card.warn h3 { color:var(--warn); }
 .interaction { margin-top:2.5rem; padding-top:1.5rem; border-top:1px solid var(--line); }
 .interaction h2 { margin:0.25rem 0; }
 .foot { margin-top:2.5rem; padding-top:1.25rem; border-top:1px solid var(--line); color:var(--muted); font-size:0.8rem; }

@@ -3,6 +3,10 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
   css: ['~/assets/main.css'],
+  runtimeConfig: {
+    // Server-only. Set NUXT_OPENFDA_API_KEY at runtime; it never reaches the browser.
+    openfdaApiKey: ''
+  },
   routeRules: {
     '/**': {
       headers: {
