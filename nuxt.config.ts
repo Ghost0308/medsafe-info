@@ -3,8 +3,18 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
   css: ['~/assets/main.css'],
+  routeRules: {
+    '/**': {
+      headers: {
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'no-referrer',
+        'X-Frame-Options': 'DENY'
+      }
+    }
+  },
   app: {
     head: {
+      htmlAttrs: { lang: 'en' },
       title: 'MedSafe Info - Medication safety',
       meta: [
         { charset: 'utf-8' },
