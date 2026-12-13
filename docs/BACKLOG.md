@@ -7,6 +7,7 @@
 - Collapsible section jump bar, quick examples, recent searches, and print view.
 - Unit tests (`tests/openfda.test.ts`), security headers, and project documentation.
 - Closest-label ranking, class-level interaction matches, DailyMed links and label dates, cached lookups and a hashed CSP.
+- Redesign with readable label text, plain-language section names, find in this label, a separate check page and searches in the address.
 
 ## Next
 

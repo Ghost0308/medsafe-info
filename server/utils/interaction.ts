@@ -1,40 +1,9 @@
+import type { DrugSummary, Finding, InteractionResult, LabelSection } from '../../shared/types/medsafe';
 import { drugClasses } from './classes';
 import { extractNames, flattenText, scanForMention, warningsText, type LabelLookup } from './openfda';
 
 export const INTERACTION_DISCLAIMER =
 	'Heuristic text scan of FDA label interaction and warning sections. Not a clinical interaction checker. No match does not mean the combination is safe, and a match is not a clinical judgement. Confirm with a pharmacist.';
-
-export type FindingKind = 'name' | 'class';
-export type LabelSection = 'interactions' | 'warnings';
-
-export interface Finding {
-	/** Whose label the text comes from. */
-	label: 'a' | 'b';
-	section: LabelSection;
-	/** "name" when the label names the other drug, "class" when it names the other drug's class. */
-	kind: FindingKind;
-	matchedTerm: string;
-	/** For class matches, the class in plain words, e.g. "NSAIDs". */
-	className: string | null;
-	snippet: string;
-}
-
-export interface DrugSummary {
-	query: string;
-	displayName: string;
-	genericNames: string[];
-	classes: string[];
-	hasInteractionsText: boolean;
-}
-
-export interface InteractionResult {
-	a: DrugSummary;
-	b: DrugSummary;
-	/** The strongest kind of finding: a named mention beats a class mention. */
-	level: 'name' | 'class' | 'none';
-	findings: Finding[];
-	disclaimer: string;
-}
 
 function sections(lookup: LabelLookup): Record<LabelSection, string> {
 	const { hit } = lookup;

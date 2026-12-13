@@ -8,7 +8,8 @@ It's a reference, not medical advice. Always check medication questions with a p
 
 - Search by brand or generic name. A search usually matches dozens of labels (repackagers, combination products, OTC versions), so it picks the closest one: an exact name match first, then a single ingredient, then a prescription label, then the newest. Over-the-counter labels show their Drug Facts sections ("Do not use", "Ask a doctor before use" and so on).
 - Each result shows the label date and links to the full label on DailyMed.
-- The interaction check reads both labels' interaction, warning and contraindication text. It reports when a label names the other drug, and also when it only names the other drug's class, like "NSAIDs" or "coumarin anticoagulants", since labels often warn about whole classes. Every finding comes with the excerpt it's based on.
+- The label text is cleaned up to be readable: sub-sections and Drug Facts alerts get their own paragraphs, cross-references are shown quieter, and each section has a plain-language line saying what it's for. "Find in this label" highlights a word (alcohol, grapefruit, driving) everywhere it appears.
+- The interaction check (on its own page, or from any label) reads both labels' interaction, warning and contraindication text. It reports when a label names the other drug, and also when it only names the other drug's class, like "NSAIDs" or "coumarin anticoagulants", since labels often warn about whole classes. Every finding comes with the excerpt it's based on.
 
 The interaction check is a text scan. It can't tell how serious an interaction is, and finding nothing doesn't mean a combination is safe.
 

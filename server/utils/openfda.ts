@@ -1,37 +1,9 @@
 import { createError } from 'h3';
+import type { NormalizedDrugLabel } from '../../shared/types/medsafe';
 
 export const OPENFDA_LABEL_URL = 'https://api.fda.gov/drug/label.json';
 
 type Hit = Record<string, any>;
-
-export interface NormalizedDrugLabel {
-	brandNames: string[];
-	genericNames: string[];
-	manufacturer: string | null;
-	productType: string | null;
-	route: string[];
-	substanceNames: string[];
-	effectiveDate: string | null;
-	applicationNumber: string | null;
-	/** Links to the full label on DailyMed, when the label has a valid set id. */
-	dailyMedUrl: string | null;
-	boxedWarning: string | null;
-	warnings: string | null;
-	contraindications: string | null;
-	drugInteractions: string | null;
-	adverseReactions: string | null;
-	dosageAndAdministration: string | null;
-	indicationsAndUsage: string | null;
-	pregnancy: string | null;
-	pediatricUse: string | null;
-	overdosage: string | null;
-	// Over-the-counter "Drug Facts" labels split their warnings into these.
-	doNotUse: string | null;
-	askDoctor: string | null;
-	askDoctorOrPharmacist: string | null;
-	whenUsing: string | null;
-	stopUse: string | null;
-}
 
 /**
  * The term goes inside a quoted openFDA (Lucene) phrase, so quotes, backslashes and
