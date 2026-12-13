@@ -24,7 +24,7 @@ Out of scope: the accuracy of the FDA's label data, and medical judgement in gen
 
 ## Reporting a problem
 
-Please don't open a public issue for a security problem. Once the repository is public, report it privately through GitHub instead:
+Please don't open a public issue for a security problem. Report it privately through GitHub instead:
 
 https://github.com/Ghost0308/medsafe-info/security/advisories/new
 
