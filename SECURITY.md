@@ -10,7 +10,7 @@ Search terms can still be sensitive (they hint at someone's health), so the serv
 
 | Risk | What MedSafe Info does |
 |---|---|
-| Script injection through label text or search terms | Vue escapes everything it renders and nothing uses `v-html`. Highlighting and cross-reference styling split the text into pieces that are still rendered as text. Each page's Content-Security-Policy allows only the app's own scripts and a hash of each inline script Nuxt adds, with no `unsafe-inline` |
+| Script injection through label text or search terms | Vue escapes everything it renders and nothing uses `v-html`. Highlighting and cross-reference styling split the text into pieces that are still rendered as text. Each page's Content-Security-Policy allows only the app's own scripts and a hash of each inline script Nuxt adds, with no `unsafe-inline`. The hashes are taken from the parts of the page Nuxt writes, never from the rendered label text, so an injected script tag wouldn't be on the list |
 | Query injection into openFDA | Terms go inside a quoted phrase after quotes, backslashes and grouping characters are removed, and are capped at 100 characters |
 | Leaking the openFDA API key | It's server-only runtime config. Upstream errors are replaced with a fixed message, because they contain the request URL and the key with it |
 | Someone burning the shared openFDA quota | Lookups are cached (200 entries, one hour). An openFDA rate limit comes back as a 503 with a plain message |

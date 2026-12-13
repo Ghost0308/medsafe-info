@@ -1,5 +1,10 @@
 # MedSafe Info Changelog
 
+## 2026-12-14
+
+- The Content-Security-Policy hashes only the inline scripts and styles Nuxt writes itself. It used to hash every inline script in the finished page, so if a script tag ever got into the rendered label text it would have been allowed to run. Vue escapes that text, so this is a second line of defence rather than a hole that was open.
+- Closing tags written as `</script >` or with odd capitals are matched too (CodeQL's bad HTML filtering check).
+
 ## 2026-12-13
 
 - New look, built around the thing it reads: a white label on an amber pharmacy bottle. Sections follow the FDA Drug Facts panel with heavy black rules, the boxed warning is drawn as an actual black box, and colour only says how serious a section is (red for serious, yellow for caution).

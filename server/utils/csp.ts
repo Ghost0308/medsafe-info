@@ -13,7 +13,7 @@ function sha256(text: string): string {
 
 export function inlineScriptHashes(html: string): string[] {
 	const hashes = new Set<string>();
-	for (const [, attrs = '', body = ''] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)) {
+	for (const [, attrs = '', body = ''] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi)) {
 		if (/\bsrc\s*=/i.test(attrs) || DATA_SCRIPT.test(attrs)) continue;
 		hashes.add(sha256(body));
 	}
@@ -22,7 +22,7 @@ export function inlineScriptHashes(html: string): string[] {
 
 export function inlineStyleHashes(html: string): string[] {
 	const hashes = new Set<string>();
-	for (const [, body = ''] of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)) {
+	for (const [, body = ''] of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style\b[^>]*>/gi)) {
 		hashes.add(sha256(body));
 	}
 	return [...hashes];
@@ -43,3 +43,16 @@ export function contentSecurityPolicy(html: string): string {
 	].join('; ');
 }
 
+// The pieces of a page Nuxt hands to its render:html hook. Only the parts Nuxt writes
+// itself are hashed: the head and the scripts it appends to the body. The app's own
+// markup is left out on purpose, because label text and search terms end up there.
+// Vue escapes them, but if a script tag ever slipped through, hashing the whole page
+// would put that script on the allow list too.
+export interface RenderedPage {
+	head: string[];
+	bodyAppend: string[];
+}
+
+export function policyForPage(page: RenderedPage): string {
+	return contentSecurityPolicy([...page.head, ...page.bodyAppend].join('\n'));
+}
