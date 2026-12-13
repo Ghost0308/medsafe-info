@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { contentSecurityPolicy, inlineScriptHashes, inlineStyleHashes } from '../server/utils/csp';
+import { contentSecurityPolicy, inlineScriptHashes, inlineStyleHashes, policyForPage } from '../server/utils/csp';
 
 const hash = (text: string) => `'sha256-${createHash('sha256').update(text).digest('base64')}'`;
 
@@ -37,5 +37,32 @@ describe('content security policy', () => {
 
 	it('still gives a strict policy for a page with no inline code', () => {
 		expect(contentSecurityPolicy('<p>hi</p>')).toContain("script-src 'self'; style-src 'self';");
+	});
+
+	it('finds closing tags with spaces or odd capitals', () => {
+		expect(inlineScriptHashes('<SCRIPT>a()</script >')).toEqual([hash('a()')]);
+		expect(inlineScriptHashes('<script>b()</Script\n>')).toEqual([hash('b()')]);
+		expect(inlineStyleHashes('<style>p{}</STYLE >')).toEqual([hash('p{}')]);
+	});
+});
+
+describe('policy for a rendered page', () => {
+	const config = '<script>window.__NUXT__={};window.__NUXT__.config={public:{}}</script>';
+	const injected = '<script>steal()</script>';
+
+	it("hashes Nuxt's head and appended scripts", () => {
+		const policy = policyForPage({
+			head: ['<style>.app{max-width:860px}</style>'],
+			bodyAppend: [config],
+		});
+		expect(policy).toContain(hash('window.__NUXT__={};window.__NUXT__.config={public:{}}'));
+		expect(policy).toContain(hash('.app{max-width:860px}'));
+	});
+
+	it("never hashes a script in the app's own markup", () => {
+		const page = { head: [], body: [`<main><p>${injected}</p></main>`], bodyAppend: [config] };
+		const policy = policyForPage(page);
+		expect(policy).not.toContain(hash('steal()'));
+		expect(policy).toContain(hash('window.__NUXT__={};window.__NUXT__.config={public:{}}'));
 	});
 });
