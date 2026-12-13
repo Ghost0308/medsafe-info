@@ -41,7 +41,7 @@ npm run test:coverage   # fails below the thresholds in vitest.config.ts
 npm run build
 ```
 
-CI runs those on Node 22 and 24, then starts the built server and checks its security headers and input validation. It also runs `npm audit`, `npm audit signatures`, zizmor on the workflows and gitleaks, plus CodeQL and OpenSSF Scorecard once the repo is public.
+CI runs those on Node 22 and 24, then starts the built server and checks its security headers and input validation. It also runs `npm audit`, `npm audit signatures`, zizmor on the workflows and gitleaks, plus CodeQL and OpenSSF Scorecard.
 
 `package.json` overrides `tar` and `minimatch` inside Nuxt's build tooling (`@vercel/nft` and `archiver`), because the versions they pin have open advisories. Neither is part of the built server.
 
